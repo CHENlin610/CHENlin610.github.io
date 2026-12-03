@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GOGOpet · 项目作品</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <span class="logo">🐾 GOGOpet</span>
+      <nav class="nav">
+        <a href="index.html">首页</a>
+        <a href="about.html">关于我</a>
+        <a href="projects.html" class="active">项目作品</a>
+        <a href="contact.html">联系方式</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="paw">🐾</div>
+      <h1>项目作品</h1>
+      <p>下面这个项目是我做的「宠物推荐」小工具，快来试试吧。</p>
+    </section>
+
+    <section>
+      <h2>找到你的专属宠物</h2>
+      <div class="card quiz">
+        <p>
+          回答下面几个小问题，程序会根据你的生活习惯，为你推荐一种合适的宠物伙伴。
+        </p>
+        <form id="quizForm">
+          <fieldset class="question">
+            <legend>1. 你的居住空间是？</legend>
+            <label><input type="radio" name="q1" value="apt" checked> 小户型公寓</label>
+            <label><input type="radio" name="q1" value="flat"> 普通楼房</label>
+            <label><input type="radio" name="q1" value="yard"> 有院子的房子</label>
+          </fieldset>
+
+          <fieldset class="question">
+            <legend>2. 你每天能陪伴宠物的时间？</legend>
+            <label><input type="radio" name="q2" value="little" checked> 不到 1 小时</label>
+            <label><input type="radio" name="q2" value="medium"> 1—3 小时</label>
+            <label><input type="radio" name="q2" value="much"> 3 小时以上</label>
+          </fieldset>
+
+          <fieldset class="question">
+            <legend>3. 你更喜欢哪种互动方式？</legend>
+            <label><input type="radio" name="q3" value="quiet" checked> 安静陪伴</label>
+            <label><input type="radio" name="q3" value="play"> 适度玩耍</label>
+            <label><input type="radio" name="q3" value="outdoor"> 户外运动</label>
+          </fieldset>
+
+          <fieldset class="question">
+            <legend>4. 你介意宠物掉毛吗？</legend>
+            <label><input type="radio" name="q4" value="mind" checked> 比较介意</label>
+            <label><input type="radio" name="q4" value="ok"> 一般般</label>
+            <label><input type="radio" name="q4" value="nope"> 完全不介意</label>
+          </fieldset>
+
+          <button type="submit">🐾 开始推荐</button>
+        </form>
+
+        <div id="result" class="result" hidden></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">© 2026 GOGOpet · 给每只小动物一个温暖的家</footer>
+
+  <script>
+    const pets = {
+      cat: { name: "猫咪", emoji: "🐱", desc: "独立又粘人，适合喜欢安静陪伴的你。记得准备好猫砂盆和抓板。" },
+      dog: { name: "狗狗", emoji: "🐶", desc: "热情忠诚，需要每天遛弯和陪伴，适合有时间且爱运动的你。" },
+      hamster: { name: "仓鼠", emoji: "🐹", desc: "小巧省心，适合空间不大、陪伴时间有限的你。" },
+      fish: { name: "观赏鱼", emoji: "🐠", desc: "安静省事，不占地方不掉毛，适合生活忙碌的你。" },
+      rabbit: { name: "兔子", emoji: "🐰", desc: "温柔可爱，喜欢安静的环境，需要清洁干草和宽敞笼舍。" }
+    };
+
+    const scores = {
+      q1: {
+        apt: { cat: 2, hamster: 2, fish: 2 },
+        flat: { cat: 1, dog: 1, hamster: 1 },
+        yard: { dog: 3, rabbit: 1 }
+      },
+      q2: {
+        little: { fish: 3, hamster: 2 },
+        medium: { cat: 2, hamster: 1 },
+        much: { dog: 3, cat: 1 }
+      },
+      q3: {
+        quiet: { cat: 2, fish: 2 },
+        play: { cat: 1, dog: 1, hamster: 1 },
+        outdoor: { dog: 3 }
+      },
+      q4: {
+        mind: { fish: 2, hamster: 2 },
+        ok: { cat: 1, dog: 1 },
+        nope: { dog: 2, cat: 1, rabbit: 1 }
+      }
+    };
+
+    const form = document.getElementById("quizForm");
+    const result = document.getElementById("result");
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const total = { cat: 0, dog: 0, hamster: 0, fish: 0, rabbit: 0 };
+
+      ["q1", "q2", "q3", "q4"].forEach(function (name) {
+        const checked = form.querySelector('input[name="' + name + '"]:checked');
+        if (!checked) return;
+        const gains = scores[name][checked.value] || {};
+        Object.keys(gains).forEach(function (key) {
+          total[key] = (total[key] || 0) + gains[key];
+        });
+      });
+
+      let best = "cat";
+      Object.keys(total).forEach(function (key) {
+        if (total[key] > total[best]) best = key;
+      });
+
+      const pet = pets[best];
+      result.hidden = false;
+      result.innerHTML =
+        '<div class="emoji">' + pet.emoji + "</div>" +
+        '<div class="name">推荐你养 ' + pet.name + "</div>" +
+        "<p>" + pet.desc + "</p>";
+      result.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+  </script>
+</body>
+</html>
